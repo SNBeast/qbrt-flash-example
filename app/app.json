@@ -1,6 +1,7 @@
 {
   "name": "FlashTest",
   "longName": "Qbrt Flash Example",
+  "description": "Example of a web Flash app packaged via qbrt-flash",
   "version": "1.0.0",
   "author": {
     "name": "SNBeast",

@@ -114,7 +114,7 @@ jobs:
       with:
         name: artifact-macos
         path: dist
-  linux-build:
+  linux-armv7l-build:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
@@ -125,15 +125,133 @@ jobs:
         cache: 'npm'
     - name: Install dependencies
       run: npm install
-    - name: Create packages
-      run: |
-        node index.js linux ia32
-        node index.js linux x64
-        node index.js linux armv7l
-        mkdir dist
-        mv *.tgz dist\
+    - name: Create base package
+      run: node index.js linux armv7l
+    - uses: gatk555/arm-runner-action@v2
+      name: Build AppImage inside container
+      with:
+        base_image: raspi_2_bullseye:20230102
+        commands: |
+          .github/scripts/prep.sh
+          curl -LO https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-armhf.AppImage
+          chmod +x ./linuxdeploy-armhf.AppImage
+          NAME=$(jq -r ".name" app/app.json)
+          DESCRIPTION=$(jq -r ".description" app/app.json)
+          VERSION=$(jq -r ".version" app/app.json)
+          ln -s "../../opt/qbrt-flash/$NAME" "AppDir/usr/bin/$NAME"
+          echo "[Desktop Entry]" > "$NAME.desktop"
+          echo "Type=Application" >> "$NAME.desktop"
+          echo "Name=$NAME" >> "$NAME.desktop"
+          echo "Exec=$NAME" >> "$NAME.desktop"
+          echo "Icon=linux_icon" >> "$NAME.desktop"
+          echo "Categories=Game;" >> "$NAME.desktop"
+          DEPLOY_GTK_VERSION=3 ./linuxdeploy-armhf.AppImage --appdir AppDir \
+            --deploy-deps-only=AppDir/opt/qbrt-flash/basilisk \
+            --deploy-deps-only=AppDir/opt/qbrt-flash/plugins/libfreshwrapper-flashplayer.so \
+            --deploy-deps-only=AppDir/opt/qbrt-flash/plugins/libpepflashplayer.so \
+            --desktop-file "$NAME.desktop" --icon-file app/linux_icon.png \
+            --plugin gtk --output appimage
+          mkdir dist
+          mv "$NAME"*.AppImage "dist/$NAME-Linux-$VERSION.armv7l.AppImage"
+        copy_artifact_path: dist
+        cpu: cortex-a7
+        image_additional_mb: 2048
     - name: Upload Artifacts
       uses: actions/upload-artifact@master
       with:
-        name: artifact-linux
+        name: artifact-linux-armv7l
+        path: dist
+  linux-ia32-build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up Node.js 26.x
+      uses: actions/setup-node@v7
+      with:
+        node-version: 26.x
+        cache: 'npm'
+    - name: Install dependencies
+      run: npm install
+    - name: Create base package
+      run: node index.js linux ia32
+    - name: Build AppImage inside container
+      run: |
+        docker run --rm \
+        --security-opt seccomp=unconfined \
+        -v "${{ github.workspace }}:/work" \
+        -w /work i386/debian:bullseye \
+        bash -ec '
+          export APPIMAGE_EXTRACT_AND_RUN=1
+          .github/scripts/prep.sh
+          curl -LO https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-i386.AppImage
+          chmod +x ./linuxdeploy-i386.AppImage
+          NAME=$(jq -r ".name" app/app.json)
+          DESCRIPTION=$(jq -r ".description" app/app.json)
+          VERSION=$(jq -r ".version" app/app.json)
+          ln -s "../../opt/qbrt-flash/$NAME" "AppDir/usr/bin/$NAME"
+          echo "[Desktop Entry]" > "$NAME.desktop"
+          echo "Type=Application" >> "$NAME.desktop"
+          echo "Name=$NAME" >> "$NAME.desktop"
+          echo "Exec=$NAME" >> "$NAME.desktop"
+          echo "Icon=linux_icon" >> "$NAME.desktop"
+          echo "Categories=Game;" >> "$NAME.desktop"
+          DEPLOY_GTK_VERSION=2 ./linuxdeploy-i386.AppImage --appdir AppDir \
+            --deploy-deps-only=AppDir/opt/qbrt-flash/basilisk \
+            --deploy-deps-only=AppDir/opt/qbrt-flash/plugins/libflashplayer.so \
+            --desktop-file "$NAME.desktop" --icon-file app/linux_icon.png \
+            --plugin gtk --output appimage
+          mkdir dist
+          mv "$NAME"*.AppImage "dist/$NAME-Linux-$VERSION.ia32.AppImage"
+        '
+    - name: Upload Artifacts
+      uses: actions/upload-artifact@master
+      with:
+        name: artifact-linux-ia32
+        path: dist
+  linux-x64-build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up Node.js 26.x
+      uses: actions/setup-node@v7
+      with:
+        node-version: 26.x
+        cache: 'npm'
+    - name: Install dependencies
+      run: npm install
+    - name: Create base package
+      run: node index.js linux x64
+    - name: Build AppImage inside container
+      run: |
+        docker run --rm \
+        --security-opt seccomp=unconfined \
+        -v "${{ github.workspace }}:/work" \
+        -w /work amd64/debian:bullseye \
+        bash -ec '
+          export APPIMAGE_EXTRACT_AND_RUN=1
+          .github/scripts/prep.sh
+          curl -LO https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          chmod +x ./linuxdeploy-x86_64.AppImage
+          NAME=$(jq -r ".name" app/app.json)
+          DESCRIPTION=$(jq -r ".description" app/app.json)
+          VERSION=$(jq -r ".version" app/app.json)
+          ln -s "../../opt/qbrt-flash/$NAME" "AppDir/usr/bin/$NAME"
+          echo "[Desktop Entry]" > "$NAME.desktop"
+          echo "Type=Application" >> "$NAME.desktop"
+          echo "Name=$NAME" >> "$NAME.desktop"
+          echo "Exec=$NAME" >> "$NAME.desktop"
+          echo "Icon=linux_icon" >> "$NAME.desktop"
+          echo "Categories=Game;" >> "$NAME.desktop"
+          DEPLOY_GTK_VERSION=2 ./linuxdeploy-x86_64.AppImage --appdir AppDir \
+            --deploy-deps-only=AppDir/opt/qbrt-flash/basilisk \
+            --deploy-deps-only=AppDir/opt/qbrt-flash/plugins/libflashplayer.so \
+            --desktop-file "$NAME.desktop" --icon-file app/linux_icon.png \
+            --plugin gtk --output appimage
+          mkdir dist
+          mv "$NAME"*.AppImage "dist/$NAME-Linux-$VERSION.x64.AppImage"
+        '
+    - name: Upload Artifacts
+      uses: actions/upload-artifact@master
+      with:
+        name: artifact-linux-x64
         path: dist

@@ -7,7 +7,7 @@ An example driver for qbrt-flash builds, which feeds qbrt-flash the app director
 ## app
 The directory for configuring the output app. A custom driver may specify any valid name for this directory.
 
-### mac_icon.icns, win_icon.ico
+### win_icon.ico, mac_icon.icns, linux_icon.png
 Required for building.
 
 Icons for the output executables.
@@ -27,6 +27,11 @@ The product name used in various places, like the name of the executable. Shall 
 
 ### `longName`
 A product name used as the title of the app window.
+
+### `description`
+Required by the default build tooling of this repo.
+
+A description of the app used for the desktop entry in Linux builds.
 
 ### `version`
 Required for building.
@@ -62,7 +67,7 @@ The entrypoint will be a `main.js` directly within this folder. If included, the
 
 Most people will not need this.
 
-## installer.nsi, .github/workflows/build.yml
+## installer.nsi, .github
 Infrastructure for building installers via Github Actions.
 
 Most people will not need to alter these. If you do get codesigning certificates, though, there are modifications you would likely want to make to these files, one of which would be to remove the `--add-file "readme.rtf" "app/mac_readme.rtf" 330 260 \` lines in `.github/workflows/build.yml`.
