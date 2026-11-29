@@ -154,7 +154,15 @@ jobs:
           LD_LIBRARY_PATH="$PWD/AppDir/opt/qbrt-flash:${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
           DEPLOY_GTK_VERSION=3 ./linuxdeploy-armhf.AppImage --appdir AppDir \
             "${only[@]}" --desktop-file "$NAME.desktop" --icon-file \
-            app/linux_icon.png --plugin gtk --output appimage
+            app/linux_icon.png --plugin gtk
+          for f in AppDir/opt/qbrt-flash/*.so; do
+            if [ -e AppDir/usr/lib/$(basename "$f") ] ; then
+              echo "Softlinking $f"
+              rm "$f"
+              ln -sf ../../usr/lib/$(basename "$f") "$f"
+            fi
+          done
+          ./linuxdeploy-armhf.AppImage --appdir AppDir --output appimage
           mkdir dist
           mv "$NAME"*.AppImage "dist/$NAME-Linux-$VERSION.armv7l.AppImage"
         copy_artifact_path: dist
@@ -207,7 +215,15 @@ jobs:
           LD_LIBRARY_PATH="$PWD/AppDir/opt/qbrt-flash:${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
           DEPLOY_GTK_VERSION=2 ./linuxdeploy-i386.AppImage --appdir AppDir \
             "${only[@]}" --desktop-file "$NAME.desktop" --icon-file \
-            app/linux_icon.png --plugin gtk --output appimage
+            app/linux_icon.png --plugin gtk
+          for f in AppDir/opt/qbrt-flash/*.so; do
+            if [ -e AppDir/usr/lib/$(basename "$f") ] ; then
+              echo "Softlinking $f"
+              rm "$f"
+              ln -sf ../../usr/lib/$(basename "$f") "$f"
+            fi
+          done
+          ./linuxdeploy-i386.AppImage --appdir AppDir --output appimage
           mkdir dist
           mv "$NAME"*.AppImage "dist/$NAME-Linux-$VERSION.ia32.AppImage"
         '
@@ -258,7 +274,15 @@ jobs:
           LD_LIBRARY_PATH="$PWD/AppDir/opt/qbrt-flash:${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
           DEPLOY_GTK_VERSION=2 ./linuxdeploy-x86_64.AppImage --appdir AppDir \
             "${only[@]}" --desktop-file "$NAME.desktop" --icon-file \
-            app/linux_icon.png --plugin gtk --output appimage
+            app/linux_icon.png --plugin gtk
+          for f in AppDir/opt/qbrt-flash/*.so; do
+            if [ -e AppDir/usr/lib/$(basename "$f") ] ; then
+              echo "Softlinking $f"
+              rm "$f"
+              ln -sf ../../usr/lib/$(basename "$f") "$f"
+            fi
+          done
+          ./linuxdeploy-x86_64.AppImage --appdir AppDir --output appimage
           mkdir dist
           mv "$NAME"*.AppImage "dist/$NAME-Linux-$VERSION.x64.AppImage"
         '
