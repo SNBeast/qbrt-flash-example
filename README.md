@@ -1,6 +1,8 @@
 # qbrt-flash-example
 A public domain template repository for use of [qbrt-flash](https://github.com/SNBeast/qbrt-flash/).
 
+Currently, the macOS Actions build occasionally fails because of a failure of macOS to release a mount in a timely manner.
+
 ## index.js
 An example driver for qbrt-flash builds, which feeds qbrt-flash the app directory (`app`) and the target platform (`win32`, `darwin`, `darwinLegacy`).
 

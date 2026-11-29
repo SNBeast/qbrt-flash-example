@@ -131,6 +131,7 @@ jobs:
       name: Build AppImage inside container
       with:
         base_image: raspi_2_bullseye:20230102
+        shell: /bin/bash
         commands: |
           .github/scripts/prep.sh
           curl -LO https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-armhf.AppImage
@@ -145,12 +146,15 @@ jobs:
           echo "Exec=$NAME" >> "$NAME.desktop"
           echo "Icon=linux_icon" >> "$NAME.desktop"
           echo "Categories=Game;" >> "$NAME.desktop"
+          only=()
+          for f in AppDir/opt/qbrt-flash/*.so AppDir/opt/qbrt-flash/plugins/*.so \
+            AppDir/opt/qbrt-flash/basilisk AppDir/opt/qbrt-flash/plugin-container; do
+            only+=(--deploy-deps-only="$f")
+          done
+          LD_LIBRARY_PATH="$PWD/AppDir/opt/qbrt-flash:${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
           DEPLOY_GTK_VERSION=3 ./linuxdeploy-armhf.AppImage --appdir AppDir \
-            --deploy-deps-only=AppDir/opt/qbrt-flash/basilisk \
-            --deploy-deps-only=AppDir/opt/qbrt-flash/plugins/libfreshwrapper-flashplayer.so \
-            --deploy-deps-only=AppDir/opt/qbrt-flash/plugins/libpepflashplayer.so \
-            --desktop-file "$NAME.desktop" --icon-file app/linux_icon.png \
-            --plugin gtk --output appimage
+            "${only[@]}" --desktop-file "$NAME.desktop" --icon-file \
+            app/linux_icon.png --plugin gtk --output appimage
           mkdir dist
           mv "$NAME"*.AppImage "dist/$NAME-Linux-$VERSION.armv7l.AppImage"
         copy_artifact_path: dist
@@ -195,11 +199,15 @@ jobs:
           echo "Exec=$NAME" >> "$NAME.desktop"
           echo "Icon=linux_icon" >> "$NAME.desktop"
           echo "Categories=Game;" >> "$NAME.desktop"
+          only=()
+          for f in AppDir/opt/qbrt-flash/*.so AppDir/opt/qbrt-flash/plugins/*.so \
+            AppDir/opt/qbrt-flash/basilisk AppDir/opt/qbrt-flash/plugin-container; do
+            only+=(--deploy-deps-only="$f")
+          done
+          LD_LIBRARY_PATH="$PWD/AppDir/opt/qbrt-flash:${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
           DEPLOY_GTK_VERSION=2 ./linuxdeploy-i386.AppImage --appdir AppDir \
-            --deploy-deps-only=AppDir/opt/qbrt-flash/basilisk \
-            --deploy-deps-only=AppDir/opt/qbrt-flash/plugins/libflashplayer.so \
-            --desktop-file "$NAME.desktop" --icon-file app/linux_icon.png \
-            --plugin gtk --output appimage
+            "${only[@]}" --desktop-file "$NAME.desktop" --icon-file \
+            app/linux_icon.png --plugin gtk --output appimage
           mkdir dist
           mv "$NAME"*.AppImage "dist/$NAME-Linux-$VERSION.ia32.AppImage"
         '
@@ -242,11 +250,15 @@ jobs:
           echo "Exec=$NAME" >> "$NAME.desktop"
           echo "Icon=linux_icon" >> "$NAME.desktop"
           echo "Categories=Game;" >> "$NAME.desktop"
+          only=()
+          for f in AppDir/opt/qbrt-flash/*.so AppDir/opt/qbrt-flash/plugins/*.so \
+            AppDir/opt/qbrt-flash/basilisk AppDir/opt/qbrt-flash/plugin-container; do
+            only+=(--deploy-deps-only="$f")
+          done
+          LD_LIBRARY_PATH="$PWD/AppDir/opt/qbrt-flash:${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
           DEPLOY_GTK_VERSION=2 ./linuxdeploy-x86_64.AppImage --appdir AppDir \
-            --deploy-deps-only=AppDir/opt/qbrt-flash/basilisk \
-            --deploy-deps-only=AppDir/opt/qbrt-flash/plugins/libflashplayer.so \
-            --desktop-file "$NAME.desktop" --icon-file app/linux_icon.png \
-            --plugin gtk --output appimage
+            "${only[@]}" --desktop-file "$NAME.desktop" --icon-file \
+            app/linux_icon.png --plugin gtk --output appimage
           mkdir dist
           mv "$NAME"*.AppImage "dist/$NAME-Linux-$VERSION.x64.AppImage"
         '
