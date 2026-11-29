@@ -4,7 +4,7 @@ A public domain template repository for use of [qbrt-flash](https://github.com/S
 Currently, the macOS Actions build occasionally fails because of a failure of macOS to release a mount in a timely manner.
 
 ## index.js
-An example driver for qbrt-flash builds, which feeds qbrt-flash the app directory (`app`) and the target platform (`win32`, `darwin`, `darwinLegacy`).
+An example driver for qbrt-flash builds, which feeds qbrt-flash the app directory (`app`), the target platform (`windows`, `macos`, `linux`), and the target architecture (`ia32`, `x64`, `armv7l`).
 
 ## app
 The directory for configuring the output app. A custom driver may specify any valid name for this directory.
