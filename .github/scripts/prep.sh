@@ -23,8 +23,8 @@ apt-get install -y --no-install-recommends \
     g++ libasound2-dev libssl-dev libglib2.0-dev libgtk-3-dev libpango1.0-dev \
     libgl1-mesa-dev libevent-dev libgtk2.0-dev libxrandr-dev libxrender-dev \
     libxcursor-dev libv4l-dev libgles2-mesa-dev libdrm-dev libpulse-dev jq \
-    libavcodec-dev libswscale-dev libxt-dev libgl-dev libvdpau-dev libnss3-dev \
-    libcurl4-openssl-dev
+    libavcodec-dev libvdpau-dev libva-dev libxt-dev libgl-dev libvdpau-dev \
+    libnss3-dev libcurl4-openssl-dev patchelf
 
 curl -LO https://github.com/linuxdeploy/linuxdeploy-plugin-gtk/raw/refs/heads/master/linuxdeploy-plugin-gtk.sh
 chmod +x ./linuxdeploy-plugin-gtk.sh

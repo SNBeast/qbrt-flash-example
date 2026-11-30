@@ -146,22 +146,29 @@ jobs:
           echo "Exec=$NAME" >> "$NAME.desktop"
           echo "Icon=linux_icon" >> "$NAME.desktop"
           echo "Categories=Game;" >> "$NAME.desktop"
-          only=()
-          for f in AppDir/opt/qbrt-flash/*.so AppDir/opt/qbrt-flash/plugins/*.so \
-            AppDir/opt/qbrt-flash/basilisk AppDir/opt/qbrt-flash/plugin-container; do
-            only+=(--deploy-deps-only="$f")
-          done
-          LD_LIBRARY_PATH="$PWD/AppDir/opt/qbrt-flash:${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
-          DEPLOY_GTK_VERSION=3 ./linuxdeploy-armhf.AppImage --appdir AppDir \
-            "${only[@]}" --desktop-file "$NAME.desktop" --icon-file \
-            app/linux_icon.png --plugin gtk
+          exclude=()
           for f in AppDir/opt/qbrt-flash/*.so; do
-            if [ -e AppDir/usr/lib/$(basename "$f") ] ; then
-              echo "Softlinking $f"
-              rm "$f"
-              ln -sf ../../usr/lib/$(basename "$f") "$f"
-            fi
+            exclude+=(--exclude-library=$(basename "$f"))
           done
+          only=(
+            --deploy-deps-only="AppDir/opt/qbrt-flash/basilisk"
+            --deploy-deps-only="AppDir/opt/qbrt-flash/plugin-container"
+            --deploy-deps-only="AppDir/opt/qbrt-flash/libxul.so"
+            --deploy-deps-only="AppDir/opt/qbrt-flash/plugins/libfreshwrapper-flashplayer.so"
+            --deploy-deps-only="AppDir/opt/qbrt-flash/plugins/ppapi/libpepflashplayer.so"
+          )
+          DEPLOY_GTK_VERSION=3 ./linuxdeploy-armhf.AppImage --appdir AppDir \
+            "${exclude[@]}" "${only[@]}" \
+            --desktop-file "$NAME.desktop" --icon-file \
+            app/linux_icon.png --plugin gtk
+          for f in AppDir/opt/qbrt-flash/*.so AppDir/opt/qbrt-flash/basilisk \
+            AppDir/opt/qbrt-flash/plugin-container; do
+            patchelf --set-rpath '$ORIGIN:$ORIGIN/../../usr/lib' "$f"
+          done
+          patchelf --set-rpath '$ORIGIN:$ORIGIN/..:$ORIGIN/../../../usr/lib' \
+            AppDir/opt/qbrt-flash/plugins/libfreshwrapper-flashplayer.so
+          patchelf --set-rpath '$ORIGIN:$ORIGIN/../..:$ORIGIN/../../../../usr/lib' \
+            AppDir/opt/qbrt-flash/plugins/ppapi/libpepflashplayer.so
           ./linuxdeploy-armhf.AppImage --appdir AppDir --output appimage
           mkdir dist
           mv "$NAME"*.AppImage "dist/$NAME-Linux-$VERSION.armv7l.AppImage"
